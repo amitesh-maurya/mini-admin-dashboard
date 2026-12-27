@@ -3,7 +3,7 @@ import express from 'express';
 import helmet from 'helmet';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import mongoSanitize from 'express-mongo-sanitize';
 import connectDB from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
@@ -21,10 +21,8 @@ app.set('trust proxy', 1);
 // Remove trailing slash from CLIENT_URL if it exists to fix CORS issues
 const CLIENT_URL = process.env.CLIENT_URL?.replace(/\/$/, '') || 'http://localhost:3000';
 
-// Security headers
 app.use(helmet());
 
-// CORS — allow frontend origin with credentials (for httpOnly cookies)
 app.use(
   cors({
     origin: [CLIENT_URL, `${CLIENT_URL}/`],
@@ -34,9 +32,9 @@ app.use(
   })
 );
 
-// Body parsing + cookies
+// JSON only. Form-encoded bodies would let a cross-site <form> reach the
+// cookie-authenticated routes without a CORS preflight.
 app.use(express.json({ limit: '10kb' }));
-app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 // Sanitize request data against NoSQL injection (strips $ and . from req.body/query/params)
@@ -61,12 +59,10 @@ const apiLimiter = rateLimit({
   legacyHeaders: false,
 });
 
-// Health check
 app.get('/api/health', (_req, res) => {
   res.status(200).json({ success: true, message: 'Server is running', timestamp: new Date() });
 });
 
-// Routes
 app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/users', apiLimiter, userRoutes);
 app.use('/api/dashboard', apiLimiter, dashboardRoutes);
@@ -79,7 +75,7 @@ app.use(errorHandler);
 const start = async () => {
   await connectDB();
   app.listen(PORT, () => {
-    console.log(`🚀 Server running on http://localhost:${PORT}`);
+    console.log(`Server running on http://localhost:${PORT}`);
     console.log(`   Environment: ${process.env.NODE_ENV || 'development'}`);
     console.log(`   Client URL:  ${CLIENT_URL}`);
   });

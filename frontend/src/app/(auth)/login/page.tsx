@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
+import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -36,8 +37,9 @@ export default function LoginPage() {
     try {
       await login(data);
       toast.success('Welcome back!');
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Login failed. Please try again.');
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : null;
+      toast.error(message || 'Login failed. Please try again.');
     } finally {
       setIsLoading(false);
     }

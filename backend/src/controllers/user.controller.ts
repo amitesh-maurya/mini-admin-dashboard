@@ -1,4 +1,3 @@
-import { Response } from 'express';
 import { AuthRequest } from '../types/index.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { AppError } from '../utils/AppError.js';

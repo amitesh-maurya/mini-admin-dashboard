@@ -43,7 +43,7 @@ export const errorHandler = (
       .join(', ');
   }
 
-  console.error(`❌ Error: ${err.message}`);
+  console.error(`Error: ${err.message}`);
 
   res.status(statusCode).json({
     success: false,

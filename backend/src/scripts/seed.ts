@@ -7,13 +7,18 @@ import Project from '../models/Project.js';
 const MONGODB_URI = process.env.MONGODB_URI as string;
 
 const seed = async () => {
+  // The seed deletes every user and project before inserting demo data.
+  if (process.env.NODE_ENV === 'production') {
+    console.error('Refusing to seed: NODE_ENV is production.');
+    process.exit(1);
+  }
+
   try {
     await mongoose.connect(MONGODB_URI);
-    console.log('✅ Connected to MongoDB');
+    console.log('Connected to MongoDB');
 
-    // Clear existing users
     await User.deleteMany({});
-    console.log('🗑️  Cleared existing users');
+    console.log('Cleared existing users');
 
     const adminPassword = await bcrypt.hash('Admin@1234', 12);
     const userPassword = await bcrypt.hash('User@1234', 12);
@@ -38,13 +43,12 @@ const seed = async () => {
     const adminUser = insertedUsers[0];
     const regularUsers = insertedUsers.slice(1);
 
-    console.log('🌱 Seeded users:');
+    console.log('Seeded users:');
     console.log('   Admin → admin@example.com / Admin@1234');
     console.log('   Users → *@example.com / User@1234');
 
-    // Clear existing projects and seed new ones
     await Project.deleteMany({});
-    console.log('🗑️  Cleared existing projects');
+    console.log('Cleared existing projects');
 
     const projects = [
       {
@@ -86,13 +90,13 @@ const seed = async () => {
 
     await Project.insertMany(projects);
 
-    console.log('🌱 Seeded 5 projects');
-    console.log('✅ Seed complete');
+    console.log('Seeded 5 projects');
+    console.log('Seed complete');
   } catch (error) {
-    console.error('❌ Seed failed:', error);
+    console.error('Seed failed:', error);
+    process.exitCode = 1;
   } finally {
     await mongoose.disconnect();
-    process.exit(0);
   }
 };
 

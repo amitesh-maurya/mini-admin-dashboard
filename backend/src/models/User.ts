@@ -70,22 +70,19 @@ const userSchema = new Schema<IUserDocument, IUserModel>(
   }
 );
 
-// Pre-save hook: hash password if modified
-userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) return next();
+userSchema.pre('save', async function () {
+  if (!this.isModified('password')) return;
   const salt = await bcrypt.genSalt(12);
   this.password = await bcrypt.hash(this.password, salt);
-  next();
 });
 
-// Instance method: compare password
 userSchema.methods.comparePassword = async function (
   candidate: string
 ): Promise<boolean> {
   return bcrypt.compare(candidate, this.password);
 };
 
-// Static method: find by email (includes password)
+// Includes the password hash, which is excluded from queries by default.
 userSchema.statics.findByEmail = function (email: string) {
   return this.findOne({ email: email.toLowerCase() }).select('+password');
 };

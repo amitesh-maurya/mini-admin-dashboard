@@ -27,7 +27,7 @@ export const authService = {
    */
   async login(email: string, password: string): Promise<IUserDocument> {
     // findByEmail is a static that selects +password
-    const user = await (User as any).findByEmail(email) as IUserDocument | null;
+    const user = await User.findByEmail(email);
 
     if (!user) throw new AppError('Invalid email or password', 401);
     if (!user.isActive)

@@ -2,6 +2,9 @@ import mongoose from 'mongoose';
 import Project from '../models/Project.js';
 import { AppError } from '../utils/AppError.js';
 import { ProjectStatus } from '../types/index.js';
+import { escapeRegex } from '../utils/escapeRegex.js';
+
+const STATUSES: ProjectStatus[] = ['pending', 'in-progress', 'completed', 'on-hold'];
 
 export interface FindProjectsParams {
   page?: string;
@@ -12,8 +15,8 @@ export interface FindProjectsParams {
 
 export const projectService = {
   async findProjects(params: FindProjectsParams, requesterId: string, requesterRole: string) {
-    const page = Math.max(1, parseInt(params.page ?? '1', 10));
-    const limit = Math.min(100, Math.max(1, parseInt(params.limit ?? '10', 10)));
+    const page = Math.max(1, parseInt(params.page ?? '1', 10) || 1);
+    const limit = Math.min(100, Math.max(1, parseInt(params.limit ?? '10', 10) || 10));
     const skip = (page - 1) * limit;
 
     const filter: Record<string, unknown> = {};
@@ -23,11 +26,12 @@ export const projectService = {
       filter.assignedTo = new mongoose.Types.ObjectId(requesterId);
     }
 
-    if (params.status) filter.status = params.status;
-    if (params.search) {
+    if (STATUSES.includes(params.status as ProjectStatus)) filter.status = params.status;
+    if (typeof params.search === 'string' && params.search) {
+      const pattern = escapeRegex(params.search);
       filter.$or = [
-        { title: { $regex: params.search, $options: 'i' } },
-        { description: { $regex: params.search, $options: 'i' } },
+        { title: { $regex: pattern, $options: 'i' } },
+        { description: { $regex: pattern, $options: 'i' } },
       ];
     }
 

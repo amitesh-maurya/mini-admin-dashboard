@@ -1,7 +1,7 @@
 import mongoose, { Document, Model, Schema } from 'mongoose';
 import { ProjectStatus } from '../types/index.js';
 
-export interface IProjectDocument extends Document {
+interface IProjectDocument extends Document {
   title: string;
   description: string;
   assignedTo: mongoose.Types.ObjectId[];

@@ -9,7 +9,7 @@ const baseURL = baseUrlRaw.endsWith('/api') ? baseUrlRaw : `${baseUrlRaw.replace
 // The token is also sent as a cookie (httpOnly) by the server for same-origin fallback.
 const TOKEN_KEY = 'accessToken';
 
-export const getStoredToken = (): string | null =>
+const getStoredToken = (): string | null =>
   typeof window !== 'undefined' ? localStorage.getItem(TOKEN_KEY) : null;
 
 export const setStoredToken = (token: string): void =>

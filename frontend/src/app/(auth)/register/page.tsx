@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Eye, EyeOff, UserPlus } from 'lucide-react';
+import { isAxiosError } from 'axios';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -45,8 +46,9 @@ export default function RegisterPage() {
     try {
       await registerUser({ name, email, password });
       toast.success('Account created successfully!');
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || 'Registration failed. Please try again.');
+    } catch (err) {
+      const message = isAxiosError(err) ? err.response?.data?.message : null;
+      toast.error(message || 'Registration failed. Please try again.');
     } finally {
       setIsLoading(false);
     }

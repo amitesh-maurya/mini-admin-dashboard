@@ -1,14 +1,18 @@
 import jwt from 'jsonwebtoken';
 import { Response } from 'express';
 
+const requireEnv = (name: string): string => {
+  const value = process.env[name];
+  if (!value) throw new Error(`${name} environment variable is not defined`);
+  return value;
+};
+
 const IS_PROD = process.env.NODE_ENV === 'production';
 
-const ACCESS_SECRET = process.env.JWT_SECRET as string;
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET as string;
+const ACCESS_SECRET = requireEnv('JWT_SECRET');
+const REFRESH_SECRET = requireEnv('JWT_REFRESH_SECRET');
 const ACCESS_EXPIRES = process.env.JWT_EXPIRES_IN || '15m';
 const REFRESH_EXPIRES = process.env.JWT_REFRESH_EXPIRES_IN || '7d';
-
-// ─── Token Payload Types ──────────────────────────────────────────────────────
 
 export interface AccessTokenPayload {
   id: string;
@@ -23,17 +27,12 @@ export interface RefreshTokenPayload {
   tokenVersion: number;
 }
 
-// ─── Token Generators ─────────────────────────────────────────────────────────
-
 export const generateAccessToken = (payload: AccessTokenPayload): string =>
   jwt.sign(payload, ACCESS_SECRET, { expiresIn: ACCESS_EXPIRES } as jwt.SignOptions);
 
 export const generateRefreshToken = (payload: RefreshTokenPayload): string =>
   jwt.sign(payload, REFRESH_SECRET, { expiresIn: REFRESH_EXPIRES } as jwt.SignOptions);
 
-// ─── Cookie Helpers ───────────────────────────────────────────────────────────
-
-/** Sets both accessToken and refreshToken httpOnly cookies. */
 export const setAuthCookies = (
   res: Response,
   accessToken: string,
@@ -43,7 +42,7 @@ export const setAuthCookies = (
     httpOnly: true,
     secure: IS_PROD,
     sameSite: IS_PROD ? 'none' : 'lax', // Required for cross-origin cookies
-    maxAge: 15 * 60 * 1000, // 15 minutes
+    maxAge: 15 * 60 * 1000,
     path: '/',
   });
 
@@ -51,13 +50,13 @@ export const setAuthCookies = (
   res.cookie('refreshToken', refreshToken, {
     httpOnly: true,
     secure: IS_PROD,
-    sameSite: IS_PROD ? 'none' : 'lax', // Required for cross-origin cookies
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    sameSite: IS_PROD ? 'none' : 'lax',
+    maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/api/auth',
   });
 };
 
-/** Clears both auth cookies (must use same options as when they were set). */
+// Options must match the ones used in setAuthCookies or the browser keeps the cookies.
 export const clearAuthCookies = (res: Response): void => {
   res.clearCookie('accessToken', {
     httpOnly: true,
@@ -73,10 +72,8 @@ export const clearAuthCookies = (res: Response): void => {
   });
 };
 
-/** Verifies an access token. Throws if invalid or expired. */
 export const verifyAccessToken = (token: string): AccessTokenPayload =>
-  jwt.verify(token, ACCESS_SECRET) as AccessTokenPayload;
+  jwt.verify(token, ACCESS_SECRET, { algorithms: ['HS256'] }) as AccessTokenPayload;
 
-/** Verifies a refresh token. Throws if invalid or expired. */
 export const verifyRefreshToken = (token: string): RefreshTokenPayload =>
-  jwt.verify(token, REFRESH_SECRET) as RefreshTokenPayload;
+  jwt.verify(token, REFRESH_SECRET, { algorithms: ['HS256'] }) as RefreshTokenPayload;

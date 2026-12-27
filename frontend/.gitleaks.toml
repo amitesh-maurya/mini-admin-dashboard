@@ -1,0 +1,4 @@
+# Uses every default rule of Gitleaks. Add an exception only for a proven false positive, as narrow as
+# possible (one path and one rule), and only after the project owner approved it.
+[extend]
+useDefault = true

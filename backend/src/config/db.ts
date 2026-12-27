@@ -15,11 +15,11 @@ const connectDB = async (): Promise<void> => {
   while (retries > 0) {
     try {
       await mongoose.connect(MONGODB_URI);
-      console.log('✅ MongoDB connected');
+      console.log('MongoDB connected');
       return;
-    } catch (error) {
+    } catch {
       retries -= 1;
-      console.error(`❌ MongoDB connection failed. Retries left: ${retries}`);
+      console.error(`MongoDB connection failed. Retries left: ${retries}`);
       if (retries === 0) {
         console.error('MongoDB connection exhausted. Exiting.');
         process.exit(1);
@@ -30,7 +30,7 @@ const connectDB = async (): Promise<void> => {
 };
 
 mongoose.connection.on('disconnected', () => {
-  console.warn('⚠️  MongoDB disconnected');
+  console.warn('MongoDB disconnected');
 });
 
 export default connectDB;

@@ -1,5 +1,7 @@
 import User, { IUserDocument } from '../models/User.js';
 import { AppError } from '../utils/AppError.js';
+import type { Role } from '../types/index.js';
+import { escapeRegex } from '../utils/escapeRegex.js';
 
 interface FindUsersParams {
   page?: string;
@@ -26,10 +28,11 @@ export const userService = {
     const { search = '', role = '', isActive = '' } = params;
     const filter: Record<string, unknown> = {};
 
-    if (search) {
+    if (typeof search === 'string' && search) {
+      const pattern = escapeRegex(search);
       filter.$or = [
-        { name: { $regex: search, $options: 'i' } },
-        { email: { $regex: search, $options: 'i' } },
+        { name: { $regex: pattern, $options: 'i' } },
+        { email: { $regex: pattern, $options: 'i' } },
       ];
     }
     if (role && ['admin', 'user'].includes(role)) filter.role = role;
@@ -61,7 +64,7 @@ export const userService = {
     name: string;
     email: string;
     password: string;
-    role?: string;
+    role?: Role;
     isActive?: boolean;
   }): Promise<Record<string, unknown>> {
     const exists = await User.findOne({ email: data.email.toLowerCase() });
